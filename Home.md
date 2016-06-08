@@ -3,6 +3,8 @@
 ### Field Group
 Simply create a class with a `configure` function that accepts a [FieldsBuilder](https://github.com/StoutLogic/acf-builder) and configure the fields and return the builder. 
 ```php
+namespace MyProject\Fields;
+
 class Banner extends Understory\Acf\FieldGroup
 {
     private $title;
@@ -58,6 +60,10 @@ class Banner extends Understory\Acf\FieldGroup
 
 Then you can associate it with a post type, view, etc.
 ```php
+namespace MyProject\PostTypes;
+
+use MyProject\Fields;
+
 class NewsItem extends Understory\PostType
 {
     private $banner;
@@ -69,7 +75,7 @@ class NewsItem extends Understory\PostType
         ]);
 
         // Register post type with the banner custom field group
-        $this->setBanner(new Banner);
+        $this->setBanner(new Fields\Banner);
 
         return $customPostType;
     }
@@ -79,6 +85,8 @@ class NewsItem extends Understory\PostType
 In the `Views\single-news-item.php` view, you can have the logic to display the banner's title if one exists, otherwise default to the News post type's title.
 
 ```php
+namespace MyProject\Views;
+
 class SingleNewsItem extends \Understory\View
 {
     private $banner;
@@ -105,6 +113,8 @@ class SingleNewsItem extends \Understory\View
 
 Then in your twig template `single-news-item.twig` simply embed the banner template and pass in the banner
 ```twig
+{# single-news-item.twig #}
+
 {% extends "base.twig" %}
 
 {% block content %}
@@ -117,6 +127,8 @@ Then in your twig template `single-news-item.twig` simply embed the banner templ
 
 Then in the banner twig template `section/banner.twig` write once, use everywhere
 ```twig
+{# section/banner.twig #}
+
 <section class="section__banner" style="{{ banner.backgroundStyle }}">
   <div class="banner__container">
     <h1 class="banner__title">{{ banner.title }}</h1>
