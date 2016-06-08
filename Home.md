@@ -81,20 +81,25 @@ In the `Views\single-news-item.php` view, you can have the logic to display the 
 ```php
 class SingleNewsItem extends \Understory\View
 {
-    private $post;
+    private $banner;
 
-    public function configure($post)
-    {
-        $this->setPost(new NewsItem($post));
+   /**
+    * Use the banner associated with the News Item, customize to use the News Item title
+    * if the title field of the banner was left blank
+    */
+   public function getBanner()
+   {
+        if(!$this->banner) {
+            $this->banner = $this->getPost()->getBanner();
 
-        // Use News Item title if a custom banner title wasn't entered
-        if (!$banner->getTitle()) {
-            $this->setTitle($this->getPost()->getTitle());
+            // Use News Item title if a custom banner title wasn't entered
+            if (!$this->banner->getTitle()) {
+                $$this->banner->setTitle($this->getPost()->getTitle());
+            }
         }
 
-        // Add the banner to the context
-        $this->setContext('banner' $this->getPost()->getBanner());
-    }
+       return $this->banner;
+   }
 }
 ```
 
@@ -103,7 +108,7 @@ Then in your twig template `single-news-item.twig` simply embed the banner templ
 {% extends "base.twig" %}
 
 {% block content %}
-    {% embed 'section/banner.twig' %}
+    {% embed 'section/banner.twig' with { banner: page.banner } %}
     {% endembed %}
     
     {# ... Rest of template ... #}
