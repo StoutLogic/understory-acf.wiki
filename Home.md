@@ -136,3 +136,51 @@ Then in the banner twig template `section/banner.twig` write once, use everywher
   </div>
 </section>
 ```
+
+### Reuse
+
+We can then reuse this banner field and twig template (along with any CSS or javascript written for it) anywhere else, like a View.
+
+```php
+/**
+ * Template Name: Home
+ */
+namespace MyProject\Views;
+
+class HomeTemplate extends \Understory\View
+{
+    private $banner;
+
+    public function configure()
+    {
+       $this->setBanner(new Fields\Banner);
+    }
+
+   /**
+    * Use the banner associated with the page, customize to use the page title
+    * if the title field of the banner was left blank
+    */
+    public function getBanner()
+    {
+        // Use Page title if a custom banner title wasn't entered
+        if (!$this->banner->getTitle()) {
+            $$this->banner->setTitle($this->getPost()->getTitle());
+        }
+
+       return $this->banner;
+    }
+}
+```
+Then just like the single-news-item template,  simply embed the banner template and pass in the banner
+```twig
+{# HomeTemplate.twig #}
+
+{% extends "base.twig" %}
+
+{% block content %}
+    {% embed 'section/banner.twig' with { banner: page.banner } %}
+    {% endembed %}
+    
+    {# ... Rest of template ... #}
+{% endblock %}
+```
