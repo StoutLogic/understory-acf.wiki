@@ -1,0 +1,117 @@
+## Examples
+
+### Field Group
+Simply create a class with a `configure` function that accepts a [FieldsBuilder](https://github.com/StoutLogic/acf-builder) and configure the fields and return the builder. 
+```php
+class Banner extends Understory\Acf\FieldGroup
+{
+    private $title;
+    private $backgroundImage;
+
+    public function configure(StoutLogic\AcfBuilder\FieldsBuilder $builder)
+    {
+        $builder
+            ->addText('title')
+            ->addWysiwyg('content')
+            ->addImage('background_image');
+        
+        return $builder;
+    }
+
+    public function getBackgroundImage()
+    {
+        // Cache TimberImage object
+        return $this->backgroundImage ?: $this->backgroundImage = new TimberImage($this->getMetaValue('background_image'));
+    }
+
+    // Perform all style attribute logic in the class
+    public function getBackgroundStyle()
+    {
+        $css = [];
+        $css['min-height'] = $this->getBackgroundImage().height();
+        $css['background-image'] = "url({$this->getBackgroundImage().src())})";
+
+        $style = "";
+        foreach ($css as $key => $value) {
+            $style .= $key.':'.$value.';';
+        }
+        return $style;
+    }
+
+    public function getTitle()
+    {
+        return $this->title ?: $this->title = $this->getMetaValue('title');
+    }
+
+    public function setTitle($title)
+    {
+        $this->title = $title;
+    }
+
+    public function getContent()
+    {
+        // Apply the content filter to our wysiwyg content field
+        return apply_filters('the_content', $this->getMetaValue('content');
+    }
+}
+```
+
+Then you can associate it with a post type, view, etc.
+```php
+class NewsItem extends Understory\PostType
+{
+    private $banner;
+
+    private function configure(\Understory\CustomPostType $customPostType)
+    {
+        $customPostType->setConfig([
+            'supports' => 'title, thumbnail, content, excerpt',
+        ]);
+
+        // Register post type with the banner custom field group
+        $this->setBanner(new Banner);
+
+        return $customPostType;
+    }
+}
+```
+
+In the `Views\single-news-item.php` view, you can have the logic to display the banner's title if one exists, otherwise default to the News post type's title.
+
+```php
+class SingleNewsItem extends \Understory\View
+{
+    private $post;
+
+    public function configure($post)
+    {
+        $this->setPost(new NewsItem($post));
+
+        if (!$banner->getTitle()) {
+            $this->setTitle($this->post->getTitle());
+        }
+    } 
+}
+```
+
+Then in your twig template `single-news-item.twig` simply embed the banner template and pass in the banner
+```twig
+{% extends "base.twig" %}
+
+{% block content %}
+    {% embed 'section/banner.twig' with { banner: post.banner } %}
+    {% endembed %}
+    
+    {# ... Rest of template ... #}
+{% endblock %}
+```
+
+Then in the banner twig template `section/banner.twig`
+```twig
+<section class="section__banner" style="{{ banner.backgroundStyle }}">
+  <div class="banner__container">
+    <h1 class="banner__title">{{ banner.title }}</h1>
+    <div class="banner__content">{{ banner.content }}</div>
+  </div>
+</section>
+```
