@@ -87,10 +87,14 @@ class SingleNewsItem extends \Understory\View
     {
         $this->setPost(new NewsItem($post));
 
+        // Use News Item title if a custom banner title wasn't entered
         if (!$banner->getTitle()) {
-            $this->setTitle($this->post->getTitle());
+            $this->setTitle($this->getPost()->getTitle());
         }
-    } 
+
+        // Add the banner to the context
+        $this->setContext('banner' $this->getPost()->getBanner());
+    }
 }
 ```
 
@@ -99,14 +103,14 @@ Then in your twig template `single-news-item.twig` simply embed the banner templ
 {% extends "base.twig" %}
 
 {% block content %}
-    {% embed 'section/banner.twig' with { banner: post.banner } %}
+    {% embed 'section/banner.twig' %}
     {% endembed %}
     
     {# ... Rest of template ... #}
 {% endblock %}
 ```
 
-Then in the banner twig template `section/banner.twig`
+Then in the banner twig template `section/banner.twig` write once, use everywhere
 ```twig
 <section class="section__banner" style="{{ banner.backgroundStyle }}">
   <div class="banner__container">
