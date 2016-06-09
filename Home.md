@@ -29,15 +29,14 @@ class Banner extends Understory\Acf\FieldGroup
     // Perform all style attribute logic in the class
     public function getBackgroundStyle()
     {
-        $css = [];
-        $css['min-height'] = $this->getBackgroundImage().height();
-        $css['background-image'] = "url({$this->getBackgroundImage().src())})";
+        $css = [
+            'min-height' => $this->getBackgroundImage().height(),
+            'background-image' => "url({$this->getBackgroundImage().src())})"
+        ];
 
-        $style = "";
-        foreach ($css as $key => $value) {
-            $style .= $key.':'.$value.';';
-        }
-        return $style;
+        return array_reduce(array_keys($css), function($style, $key) use ($css) { 
+            return $style . "{$key}:{$css[$key]};";
+        }, '');
     }
 
     public function getTitle()
@@ -153,22 +152,22 @@ class HomeTemplate extends \Understory\View
 
     public function configure()
     {
-       $this->setBanner(new Fields\Banner);
+        $this->setBanner(new Fields\Banner);
     }
 
-   /**
-    * Use the banner associated with the page, customize to use the page title
-    * if the title field of the banner was left blank
-    */
-    public function getBanner()
-    {
-        // Use Page title if a custom banner title wasn't entered
-        if (!$this->banner->getTitle()) {
-            $$this->banner->setTitle($this->getPost()->getTitle());
-        }
+    /**
+     * Use the banner associated with the page, customize to use the page title
+     * if the title field of the banner was left blank
+     */
+     public function getBanner()
+     {
+         // Use Page title if a custom banner title wasn't entered
+         if (!$this->banner->getTitle()) {
+             $$this->banner->setTitle($this->getPost()->getTitle());
+         }
 
-       return $this->banner;
-    }
+         return $this->banner;
+     }
 }
 ```
 Then just like the single-news-item template,  simply embed the banner template and pass in the banner
@@ -183,4 +182,45 @@ Then just like the single-news-item template,  simply embed the banner template 
     
     {# ... Rest of template ... #}
 {% endblock %}
+```
+
+Since we're doing the same thing in both instances, defaulting to the post title if the banner title field was left blank, perhaps we should move this logic to the field itself.
+```php
+namespace MyProject\Fields;
+
+class Banner extends Understory\Acf\FieldGroup
+{
+    ...
+
+    public function getTitle()
+    {
+        return $this->getMetaValue('title') ?: $this->getScope()->getTitle();
+    }
+
+    ...
+}
+```
+The scope of a field group is the object (custom post type, options page, etc) that the field group is acting upon.
+
+This will significantly DRY up our view object
+```php
+class SingleNewsItem extends \Understory\View
+{
+    private $banner;
+
+    public function getBanner()
+    {
+        return $this->getPost()->getBanner();
+    }
+}
+
+class HomeTemplate extends \Understory\View
+{
+    private $banner;
+
+    public function configure()
+    {
+        $this->setBanner(new Fields\Banner);
+    }
+}
 ```
