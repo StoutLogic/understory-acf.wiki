@@ -211,7 +211,7 @@ class Banner extends FieldGroup
     ...
 }
 ```
-The scope of a field group is the object (custom post type, options page, etc) that the field group is acting upon.
+The scope (MetaDataBinding of a field group is the object (custom post type, options page, etc) that the field group is acting upon.
 
 This will significantly DRY up our view object
 ```php
