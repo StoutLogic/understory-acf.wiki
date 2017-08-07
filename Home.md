@@ -34,8 +34,8 @@ class Banner extends FieldGroup
     public function getBackgroundStyle()
     {
         $css = [
-            'min-height' => $this->getBackgroundImage().height(),
-            'background-image' => "url({$this->getBackgroundImage().src())})"
+            'min-height' => $this->getBackgroundImage()->height(),
+            'background-image' => "url({$this->getBackgroundImage()->src())})"
         ];
 
         return array_reduce(array_keys($css), function($style, $key) use ($css) { 
