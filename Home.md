@@ -215,6 +215,7 @@ The scope of a field group is the object (custom post type, options page, etc) t
 
 This will significantly DRY up our view object
 ```php
+namespace MyProject\Views;
 
 use Understory\View;
 
@@ -229,6 +230,7 @@ class SingleNewsItem extends View;
 }
 ```
 ```php
+namespace MyProject\Views;
 
 use Understory\View;
 
