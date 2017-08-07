@@ -108,7 +108,7 @@ class SingleNewsItem extends View
 
             // Use News Item title if a custom banner title wasn't entered
             if (!$this->banner->getTitle()) {
-                $$this->banner->setTitle($this->getPost()->getTitle());
+                $this->banner->setTitle($this->getPost()->getTitle());
             }
         }
 
@@ -172,7 +172,7 @@ class HomeTemplate extends View
      {
          // Use Page title if a custom banner title wasn't entered
          if (!$this->banner->getTitle()) {
-             $$this->banner->setTitle($this->getPost()->getTitle());
+             $this->banner->setTitle($this->getPost()->getTitle());
          }
 
          return $this->banner;
