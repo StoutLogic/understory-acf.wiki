@@ -5,12 +5,16 @@ Simply create a class with a `configure` function that accepts a [FieldsBuilder]
 ```php
 namespace MyProject\Fields;
 
-class Banner extends Understory\Acf\FieldGroup
+use Timber\Image;
+use Understory\ACF\FieldsBuilder;
+use Understory\ACF\FieldGroup;
+
+class Banner extends FieldGroup
 {
     private $title;
     private $backgroundImage;
 
-    public function configure(StoutLogic\AcfBuilder\FieldsBuilder $builder)
+    public function configure(FieldsBuilder $builder)
     {
         $builder
             ->addText('title')
@@ -22,8 +26,8 @@ class Banner extends Understory\Acf\FieldGroup
 
     public function getBackgroundImage()
     {
-        // Cache TimberImage object
-        return $this->backgroundImage ?: $this->backgroundImage = new TimberImage($this->getMetaValue('background_image'));
+        // Cache \Timber\Image object
+        return $this->backgroundImage ?: $this->backgroundImage = new Image($this->getMetaValue('background_image'));
     }
 
     // Perform all style attribute logic in the class
@@ -59,24 +63,24 @@ class Banner extends Understory\Acf\FieldGroup
 
 Then you can associate it with a post type, view, etc.
 ```php
-namespace MyProject\PostTypes;
+namespace MyProject\Models;
 
-use MyProject\Fields;
+use MyProject\Fields\Banner;
+use Understory\CustomPostType;
+use Understory\ACF\PostTypeBuilder;
 
-class NewsItem extends Understory\PostType
+class NewsItem extends CustomPostType
 {
-    private $banner;
-
-    private function configure(\Understory\CustomPostType $customPostType)
+    private function configure(PostTypeBuilder $postTypeBuilder)
     {
-        $customPostType->setConfig([
+        $postTypeBuilder->setConfig([
             'supports' => 'title, thumbnail, content, excerpt',
         ]);
 
         // Register post type with the banner custom field group
-        $this->setBanner(new Fields\Banner);
+        $this->has('banner', new Banner);
 
-        return $customPostType;
+        return $postTypeBuilder;
     }
 }
 ```
@@ -86,9 +90,12 @@ In the `Views\single-news-item.php` view, you can have the logic to display the 
 ```php
 namespace MyProject\Views;
 
-class SingleNewsItem extends \Understory\View
+use Understory\View;
+use MyProject\Fields\Banner;
+
+class SingleNewsItem extends View
 {
-    private $banner;
+   private $banner;
 
    /**
     * Use the banner associated with the News Item, customize to use the News Item title
@@ -146,13 +153,15 @@ We can then reuse this banner field and twig template (along with any CSS or jav
  */
 namespace MyProject\Views;
 
-class HomeTemplate extends \Understory\View
-{
-    private $banner;
+use MyProjectFields\Banner;
+use Understory\View;
 
+
+class HomeTemplate extends View
+{
     public function configure()
     {
-        $this->setBanner(new Fields\Banner);
+        $this->has('banner', new Banner);
     }
 
     /**
@@ -188,13 +197,15 @@ Since we're doing the same thing in both instances, defaulting to the post title
 ```php
 namespace MyProject\Fields;
 
-class Banner extends Understory\Acf\FieldGroup
+use Understory\ACF\FieldGroup;
+
+class Banner extends FieldGroup
 {
     ...
 
     public function getTitle()
     {
-        return $this->getMetaValue('title') ?: $this->getScope()->getTitle();
+        return $this->getMetaValue('title') ?: $this->getMetaDataBinding()->getTitle();
     }
 
     ...
@@ -204,7 +215,10 @@ The scope of a field group is the object (custom post type, options page, etc) t
 
 This will significantly DRY up our view object
 ```php
-class SingleNewsItem extends \Understory\View
+
+use Understory\View;
+
+class SingleNewsItem extends View;
 {
     private $banner;
 
@@ -213,14 +227,18 @@ class SingleNewsItem extends \Understory\View
         return $this->getPost()->getBanner();
     }
 }
+```
+```php
 
-class HomeTemplate extends \Understory\View
+use Understory\View;
+
+class HomeTemplate extends View
 {
     private $banner;
 
     public function configure()
     {
-        $this->setBanner(new Fields\Banner);
+        $this->has('banner', new Fields\Banner);
     }
 }
 ```
